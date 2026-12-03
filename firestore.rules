@@ -1,0 +1,137 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidWorkspace(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.personaMode in ['FRESH', 'DEMO_AARAV'] &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100 &&
+             data.collegeContext is string && data.collegeContext.size() <= 200 &&
+             data.rawInterestsInput is string && data.rawInterestsInput.size() <= 1200 &&
+             data.targetRole is string && data.targetRole.size() >= 1 && data.targetRole.size() <= 140 &&
+             data.roleTagline is string && data.roleTagline.size() <= 280 &&
+             data.claritySummary is string && data.claritySummary.size() <= 1600 &&
+             data.roadmap is list && data.roadmap.size() <= 20 && (data.roadmap.size() == 0 || data.roadmap[0] is map) &&
+             data.skills is list && data.skills.size() <= 40 && (data.skills.size() == 0 || data.skills[0] is map) &&
+             data.projects is list && data.projects.size() <= 20 && (data.projects.size() == 0 || data.projects[0] is map) &&
+             data.opportunities is list && data.opportunities.size() <= 30 && (data.opportunities.size() == 0 || data.opportunities[0] is map) &&
+             data.internships is list && data.internships.size() <= 30 && (data.internships.size() == 0 || data.internships[0] is map) &&
+             data.identity is map &&
+             data.identity.fullName is string && data.identity.fullName.size() <= 120 &&
+             data.identity.resumeSkills is list && data.identity.resumeSkills.size() <= 50 &&
+             data.identity.resumeBullets is list && data.identity.resumeBullets.size() <= 50 &&
+             data.agentMessages is list && data.agentMessages.size() <= 30 && (data.agentMessages.size() == 0 || data.agentMessages[0] is map) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDailyStreak(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.streakCount is int && data.streakCount >= 0 && data.streakCount <= 10000 &&
+             data.lastCheckInDate is string && data.lastCheckInDate.size() <= 20 &&
+             data.lastPromptTitle is string && data.lastPromptTitle.size() <= 200 &&
+             data.totalCheckIns is int && data.totalCheckIns >= 0 && data.totalCheckIns <= 10000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/workspace/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(docId) &&
+                       docId == 'main' &&
+                       incoming().keys().hasAll([
+                         'userId', 'personaMode', 'studentName', 'collegeContext',
+                         'rawInterestsInput', 'targetRole', 'roleTagline', 'claritySummary',
+                         'roadmap', 'skills', 'projects', 'opportunities', 'internships',
+                         'identity', 'agentMessages', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'personaMode', 'studentName', 'collegeContext',
+                         'rawInterestsInput', 'targetRole', 'roleTagline', 'claritySummary',
+                         'roadmap', 'skills', 'projects', 'opportunities', 'internships',
+                         'identity', 'agentMessages', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidWorkspace(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(docId) &&
+                       docId == 'main' &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidWorkspace(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'personaMode', 'studentName', 'collegeContext',
+                         'rawInterestsInput', 'targetRole', 'roleTagline', 'claritySummary',
+                         'roadmap', 'skills', 'projects', 'opportunities', 'internships',
+                         'identity', 'agentMessages', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+
+    match /users/{userId}/streak/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(docId) &&
+                       docId == 'summary' &&
+                       incoming().keys().hasAll([
+                         'userId', 'streakCount', 'lastCheckInDate', 'lastPromptTitle',
+                         'totalCheckIns', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'streakCount', 'lastCheckInDate', 'lastPromptTitle',
+                         'totalCheckIns', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDailyStreak(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(docId) &&
+                       docId == 'summary' &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidDailyStreak(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'streakCount', 'lastCheckInDate', 'lastPromptTitle',
+                         'totalCheckIns', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+  }
+}

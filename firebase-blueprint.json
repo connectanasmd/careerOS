@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "CareerWorkspace": {
+      "title": "CareerWorkspace",
+      "description": "User's complete CareerOS workspace state synced across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the workspace owner."
+        },
+        "personaMode": {
+          "type": "string",
+          "enum": ["FRESH", "DEMO_AARAV"],
+          "description": "Active student workspace profile mode."
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Student display name."
+        },
+        "collegeContext": {
+          "type": "string",
+          "description": "College year and branch context."
+        },
+        "rawInterestsInput": {
+          "type": "string",
+          "description": "Raw student interests input string."
+        },
+        "targetRole": {
+          "type": "string",
+          "description": "Synthesized target engineering or analytics role."
+        },
+        "roleTagline": {
+          "type": "string",
+          "description": "Short tagline summarizing the target path."
+        },
+        "claritySummary": {
+          "type": "string",
+          "description": "Clarity explanation connecting student interests to target path."
+        },
+        "roadmap": {
+          "type": "array",
+          "description": "Bounded list of interactive roadmap milestone maps."
+        },
+        "skills": {
+          "type": "array",
+          "description": "Bounded list of micro-skill modules and quiz states."
+        },
+        "projects": {
+          "type": "array",
+          "description": "Bounded list of proof-of-work portfolio projects."
+        },
+        "opportunities": {
+          "type": "array",
+          "description": "Bounded list of curated hackathons and open-source opportunities."
+        },
+        "internships": {
+          "type": "array",
+          "description": "Bounded list of matched internships and applied status."
+        },
+        "identity": {
+          "type": "object",
+          "description": "Live auto-synced resume, LinkedIn headline, and GitHub bio map."
+        },
+        "agentMessages": {
+          "type": "array",
+          "description": "Bounded recent AI Career Agent chat messages."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when workspace document was created (client submits FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update (client submits FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "personaMode",
+        "studentName",
+        "collegeContext",
+        "rawInterestsInput",
+        "targetRole",
+        "roleTagline",
+        "claritySummary",
+        "roadmap",
+        "skills",
+        "projects",
+        "opportunities",
+        "internships",
+        "identity",
+        "agentMessages",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyStreak": {
+      "title": "DailyStreak",
+      "description": "User's daily CareerOS micro-challenge streak summary.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the streak owner."
+        },
+        "streakCount": {
+          "type": "integer",
+          "description": "Consecutive daily check-in streak count."
+        },
+        "lastCheckInDate": {
+          "type": "string",
+          "description": "ISO date YYYY-MM-DD of the most recent completed micro-goal."
+        },
+        "lastPromptTitle": {
+          "type": "string",
+          "description": "Title of the most recently completed daily micro-goal."
+        },
+        "totalCheckIns": {
+          "type": "integer",
+          "description": "Cumulative completed daily micro-goals."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when streak document was created (client submits FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest check-in (client submits FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "streakCount",
+        "lastCheckInDate",
+        "lastPromptTitle",
+        "totalCheckIns",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/workspace/{docId}": {
+      "schema": { "$ref": "#/entities/CareerWorkspace" },
+      "description": "User-scoped CareerOS 7-module workspace state stored at document 'main'."
+    },
+    "/users/{userId}/streak/{docId}": {
+      "schema": { "$ref": "#/entities/DailyStreak" },
+      "description": "User-scoped CareerOS daily readiness streak stored at document 'summary'."
+    }
+  }
+}
