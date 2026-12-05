@@ -91,7 +91,9 @@ fun RoadmapScreen(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("roadmap_list"),
         contentPadding = PaddingValues(start = 18.dp, top = 12.dp, end = 18.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -315,6 +317,7 @@ private fun RoadmapTimelineItem(
                             .weight(1f)
                             .saasPressScale(openInteraction)
                             .minimumInteractiveComponentSize()
+                            .testTag("roadmap_open_module_${node.stepNumber}")
                     ) {
                         Text(node.linkedModule.shortLabel, color = OsTextPrimary, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.width(4.dp))

@@ -89,7 +89,9 @@ fun InternshipsScreen(
     val sortedRoles = careerState.internships.sortedByDescending { careerState.matchScoreFor(it) }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("internships_list"),
         contentPadding = PaddingValues(start = 18.dp, top = 12.dp, end = 18.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -190,7 +192,9 @@ fun InternshipsScreen(
                     }
                     IconButton(
                         onClick = onCloseInterviewPrep,
-                        modifier = Modifier.minimumInteractiveComponentSize()
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .testTag("close_interview_prep_button")
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Close,
@@ -380,6 +384,7 @@ private fun InternshipMatchCard(
                     .weight(0.9f)
                     .saasPressScale(applyInteraction)
                     .minimumInteractiveComponentSize()
+                    .testTag("apply_internship_${role.id}")
             ) {
                 if (role.applied) {
                     Icon(

@@ -54,9 +54,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.data.AgentMessage
 import com.example.data.CareerState
+import com.example.data.InputSanitizer
 import com.example.ui.theme.OsBorder
 import com.example.ui.theme.OsCanvas
 import com.example.ui.theme.OsCyan
@@ -172,27 +174,35 @@ fun AiCareerAgentPanel(
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                agentQuickCommands.forEach { cmd ->
+                agentQuickCommands.forEachIndexed { idx, cmd ->
                     val chipInteraction = remember { MutableInteractionSource() }
                     Surface(
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .saasPressScale(chipInteraction)
                             .clip(RoundedCornerShape(999.dp))
                             .clickable(
                                 interactionSource = chipInteraction,
                                 indication = null,
-                                enabled = !isLoading
-                            ) { onSendMessage(cmd) },
+                                enabled = !isLoading,
+                                role = Role.Button,
+                                onClickLabel = "Run command: $cmd"
+                            ) { onSendMessage(cmd) }
+                            .testTag("agent_quick_chip_$idx"),
                         shape = RoundedCornerShape(999.dp),
                         color = OsSurfaceGlass,
                         border = BorderStroke(1.dp, OsBorder)
                     ) {
-                        Text(
-                            text = cmd,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = OsCyan,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-                        )
+                        Box(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = cmd,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = OsCyan
+                            )
+                        }
                     }
                 }
             }
@@ -253,7 +263,7 @@ fun AiCareerAgentPanel(
             ) {
                 OutlinedTextField(
                     value = inputText,
-                    onValueChange = { inputText = it },
+                    onValueChange = { inputText = InputSanitizer.sanitizeText(it, InputSanitizer.MAX_AGENT_MESSAGE_LENGTH, allowNewlines = true) },
                     placeholder = {
                         Text(
                             text = "Ask or update VeloCareer...",

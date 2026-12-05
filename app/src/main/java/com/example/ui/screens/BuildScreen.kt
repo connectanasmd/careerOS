@@ -51,11 +51,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.CareerModule
 import com.example.data.CareerState
+import com.example.data.InputSanitizer
 import com.example.data.PortfolioProject
 import com.example.ui.components.MorphStepCard
 import com.example.ui.components.OsCard
@@ -94,7 +99,9 @@ fun BuildScreen(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("build_list"),
         contentPadding = PaddingValues(start = 18.dp, top = 12.dp, end = 18.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -261,13 +268,16 @@ private fun PortfolioProjectCard(
                     .clip(RoundedCornerShape(8.dp))
                     .clickable(
                         interactionSource = stepInteraction,
-                        indication = null
-                    ) { onToggleStep(idx) },
+                        indication = null,
+                        role = Role.Checkbox,
+                        onClickLabel = if (checked) "Uncheck $step" else "Complete $step"
+                    ) { onToggleStep(idx) }
+                    .testTag("build_step_${project.id}_$idx"),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Checkbox(
                     checked = checked,
-                    onCheckedChange = { onToggleStep(idx) },
+                    onCheckedChange = null,
                     colors = CheckboxDefaults.colors(
                         checkedColor = OsEmerald,
                         uncheckedColor = OsBorder,
@@ -283,27 +293,45 @@ private fun PortfolioProjectCard(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+        val repoUrlError = remember(project.repoUrl) {
+            InputSanitizer.validateRepoUrl(project.repoUrl)
+        }
         OutlinedTextField(
             value = project.repoUrl,
             onValueChange = onUpdateRepoUrl,
-            placeholder = { Text("GitHub / Demo Link", style = MaterialTheme.typography.bodySmall, color = OsTextMuted) },
+            placeholder = { Text("GitHub / Demo Link (https://...)", style = MaterialTheme.typography.bodySmall, color = OsTextMuted) },
+            isError = repoUrlError != null,
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = OsSilver,
                 unfocusedBorderColor = OsBorder,
+                errorBorderColor = com.example.ui.theme.OsRose,
                 focusedTextColor = OsTextPrimary,
                 unfocusedTextColor = OsTextPrimary,
                 focusedContainerColor = OsCanvas.copy(alpha = 0.72f),
                 unfocusedContainerColor = OsCanvas.copy(alpha = 0.72f)
             ),
             shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("build_repo_input_${project.id}")
         )
+        if (repoUrlError != null) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = repoUrlError,
+                style = MaterialTheme.typography.labelSmall,
+                color = com.example.ui.theme.OsRose,
+                modifier = Modifier
+                    .semantics { liveRegion = LiveRegionMode.Polite }
+                    .testTag("build_repo_error_${project.id}")
+            )
+        }
 
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(
             value = buildNotes,
-            onValueChange = { buildNotes = it },
+            onValueChange = { buildNotes = InputSanitizer.sanitizeText(it, InputSanitizer.MAX_BUILD_NOTES_LENGTH, allowNewlines = true) },
             placeholder = { Text("What did you build? (Optional)", style = MaterialTheme.typography.bodySmall, color = OsTextMuted) },
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(
@@ -315,7 +343,9 @@ private fun PortfolioProjectCard(
                 unfocusedContainerColor = OsCanvas.copy(alpha = 0.72f)
             ),
             shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("build_notes_input_${project.id}")
         )
 
         AnimatedVisibility(

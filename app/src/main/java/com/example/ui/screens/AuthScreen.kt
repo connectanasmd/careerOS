@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -52,6 +53,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.firebase.attemptAutoSignIn
@@ -61,6 +63,7 @@ import com.example.ui.components.MorphStepCard
 import com.example.ui.components.OsErrorBanner
 import com.example.ui.components.OsPillBadge
 import com.example.ui.components.SaasStaggeredItem
+import com.example.ui.components.VeloCareerBrandWordmark
 import com.example.ui.components.saasPressScale
 import com.example.ui.theme.OsAmber
 import com.example.ui.theme.OsCanvas
@@ -82,7 +85,9 @@ fun AuthScreen(
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
 
-    var isLoading by remember { mutableStateOf(true) }
+    BackHandler(onBack = onContinueAsGuest)
+
+    var isLoading by remember { mutableStateOf(false) }
     var authError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
@@ -142,11 +147,7 @@ fun AuthScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))
-                            Text(
-                                text = "VeloCareer",
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = OsTextPrimary
-                            )
+                            VeloCareerBrandWordmark(fontSize = 23.sp)
                         }
                         OsPillBadge(
                             text = "AI Career",

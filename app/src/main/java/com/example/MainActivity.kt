@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -104,37 +103,29 @@ fun AppContent() {
     val scope = rememberCoroutineScope()
     val storage = remember(context) { CareerStateStorage(context.applicationContext) }
     var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-    var isGuestMode by remember { mutableStateOf(false) }
-    var prefsChecked by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        isGuestMode = storage.isGuestMode()
-        prefsChecked = true
-    }
+    var showSignInScreen by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val listener = FirebaseAuth.AuthStateListener { auth ->
             currentUser = auth.currentUser
+            if (auth.currentUser != null) {
+                showSignInScreen = false
+            }
         }
         Firebase.auth.addAuthStateListener(listener)
         onDispose { Firebase.auth.removeAuthStateListener(listener) }
     }
 
-    if (!prefsChecked && currentUser == null) {
-        DarkHalftoneMorphBackground(morphStep = 0)
-        return
-    }
-
-    if (currentUser == null && !isGuestMode) {
+    if (currentUser == null && showSignInScreen) {
         AuthScreen(
             onAuthSuccess = {
                 scope.launch { storage.setGuestMode(false) }
-                isGuestMode = false
+                showSignInScreen = false
                 currentUser = Firebase.auth.currentUser
             },
             onContinueAsGuest = {
                 scope.launch { storage.setGuestMode(true) }
-                isGuestMode = true
+                showSignInScreen = false
             }
         )
     } else {
@@ -159,16 +150,15 @@ fun AppContent() {
                 userEmail = user?.email.orEmpty(),
                 isGuestMode = uid == null,
                 onConnectGoogle = {
-                    scope.launch { storage.setGuestMode(false) }
-                    isGuestMode = false
+                    showSignInScreen = true
                 },
                 onSignOut = {
                     signOutFromCareerOs(
                         credentialManager = credentialManager,
                         scope = scope,
                         onSignOutComplete = {
-                            scope.launch { storage.setGuestMode(false) }
-                            isGuestMode = false
+                            scope.launch { storage.setGuestMode(true) }
+                            showSignInScreen = false
                             currentUser = null
                         }
                     )
@@ -347,6 +337,8 @@ fun CareerOsWorkspace(
                                     microGoal = uiState.recommendedMicroGoal,
                                     isStreakSubmitting = uiState.isStreakSubmitting,
                                     isLoading = uiState.isDiscoverLoading,
+                                    isRefining = uiState.isBlueprintRefining,
+                                    sourceNote = uiState.blueprintSourceNote,
                                     errorMessage = uiState.discoverError,
                                     onInterestsChange = onRawInterestsChange,
                                     onGenerateBlueprint = onGenerateBlueprint,
@@ -437,50 +429,51 @@ fun CareerOsWorkspace(
                         .align(Alignment.TopCenter)
                         .widthIn(max = 560.dp)
                 )
+            }
 
-                if (!hasPersistentAgentPane) {
-                    androidx.compose.animation.AnimatedVisibility(
-                        visible = uiState.isAgentPanelOpen,
-                        enter = fadeIn(),
-                        exit = fadeOut()
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(Color.Black.copy(alpha = 0.58f))
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    onClick = onCloseAgent
-                                )
-                        )
-                    }
+            if (!isMediumOrExpanded) {
+                OsBottomDock(
+                    activeModule = uiState.activeModule,
+                    onSelectModule = onSelectModule,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
 
-                    androidx.compose.animation.AnimatedVisibility(
-                        visible = uiState.isAgentPanelOpen,
-                        enter = slideInHorizontally(initialOffsetX = { it }) + fadeIn(),
-                        exit = slideOutHorizontally(targetOffsetX = { it }) + fadeOut(),
-                        modifier = Modifier.align(Alignment.CenterEnd)
-                    ) {
-                        AiCareerAgentPanel(
-                            careerState = uiState.careerState,
-                            isLoading = uiState.isAgentLoading,
-                            errorMessage = uiState.agentError,
-                            onSendMessage = onSendAgentMessage,
-                            onClose = onCloseAgent,
-                            modifier = Modifier
-                                .fillMaxWidth(0.92f)
-                                .widthIn(max = 400.dp)
+        if (!hasPersistentAgentPane) {
+            androidx.compose.animation.AnimatedVisibility(
+                visible = uiState.isAgentPanelOpen,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.58f))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onCloseAgent
                         )
-                    }
-                }
-                if (!isMediumOrExpanded) {
-                    OsBottomDock(
-                        activeModule = uiState.activeModule,
-                        onSelectModule = onSelectModule,
-                        modifier = Modifier.align(Alignment.BottomCenter)
-                    )
-                }
+                )
+            }
+
+            androidx.compose.animation.AnimatedVisibility(
+                visible = uiState.isAgentPanelOpen,
+                enter = slideInHorizontally(initialOffsetX = { it }) + fadeIn(),
+                exit = slideOutHorizontally(targetOffsetX = { it }) + fadeOut(),
+                modifier = Modifier.align(Alignment.CenterEnd)
+            ) {
+                AiCareerAgentPanel(
+                    careerState = uiState.careerState,
+                    isLoading = uiState.isAgentLoading,
+                    errorMessage = uiState.agentError,
+                    onSendMessage = onSendAgentMessage,
+                    onClose = onCloseAgent,
+                    modifier = Modifier
+                        .fillMaxWidth(0.92f)
+                        .widthIn(max = 400.dp)
+                )
             }
         }
     }

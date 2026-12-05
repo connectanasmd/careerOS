@@ -52,10 +52,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.CareerModule
 import com.example.data.CareerState
+import com.example.data.InputSanitizer
 import com.example.data.SkillModule
 import com.example.ui.components.MorphStepCard
 import com.example.ui.components.OsErrorBanner
@@ -93,7 +97,9 @@ fun LearnScreen(
     var customSkillInput by rememberSaveable { mutableStateOf("") }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("learn_list"),
         contentPadding = PaddingValues(start = 18.dp, top = 12.dp, end = 18.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -115,7 +121,7 @@ fun LearnScreen(
                 ) {
                     OutlinedTextField(
                         value = customSkillInput,
-                        onValueChange = { customSkillInput = it },
+                        onValueChange = { customSkillInput = InputSanitizer.sanitizeText(it, InputSanitizer.MAX_SKILL_NAME_LENGTH) },
                         placeholder = {
                             Text(
                                 text = "Add a skill you know (e.g. Docker)",
@@ -146,7 +152,9 @@ fun LearnScreen(
                             .clickable(
                                 interactionSource = addInteraction,
                                 indication = null,
-                                enabled = customSkillInput.isNotBlank()
+                                enabled = customSkillInput.isNotBlank(),
+                                role = Role.Button,
+                                onClickLabel = "Add custom learned skill"
                             ) {
                                 val skill = customSkillInput
                                 customSkillInput = ""
@@ -213,12 +221,19 @@ private fun SkillMicroModuleCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .minimumInteractiveComponentSize()
                 .saasPressScale(headerInteraction, pressedScale = 0.985f)
                 .clip(RoundedCornerShape(8.dp))
+                .semantics {
+                    stateDescription = if (expanded) "Expanded" else "Collapsed"
+                }
                 .clickable(
                     interactionSource = headerInteraction,
-                    indication = null
-                ) { expanded = !expanded },
+                    indication = null,
+                    role = Role.Button,
+                    onClickLabel = if (expanded) "Collapse ${skill.name}" else "Expand ${skill.name}"
+                ) { expanded = !expanded }
+                .testTag("skill_header_${skill.id}"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -292,7 +307,9 @@ private fun SkillMicroModuleCard(
                             TextButton(
                                 onClick = onRefreshQuiz,
                                 enabled = !isQuizLoading,
-                                modifier = Modifier.minimumInteractiveComponentSize()
+                                modifier = Modifier
+                                    .minimumInteractiveComponentSize()
+                                    .testTag("refresh_quiz_${skill.id}")
                             ) {
                                 if (isQuizLoading) {
                                     CircularProgressIndicator(
@@ -349,8 +366,11 @@ private fun SkillMicroModuleCard(
                                     .clip(RoundedCornerShape(10.dp))
                                     .clickable(
                                         interactionSource = optInteraction,
-                                        indication = null
-                                    ) { selectedOption = idx },
+                                        indication = null,
+                                        role = Role.RadioButton,
+                                        onClickLabel = "Select answer: $opt"
+                                    ) { selectedOption = idx }
+                                    .testTag("quiz_option_${skill.id}_$idx"),
                                 shape = RoundedCornerShape(10.dp),
                                 color = animBg,
                                 border = BorderStroke(1.2.dp, animBorder)

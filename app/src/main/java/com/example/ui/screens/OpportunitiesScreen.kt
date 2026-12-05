@@ -44,6 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.data.CareerModule
 import com.example.data.CareerState
@@ -86,7 +90,9 @@ fun OpportunitiesScreen(
     }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("opp_list"),
         contentPadding = PaddingValues(start = 18.dp, top = 12.dp, end = 18.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
@@ -115,15 +121,20 @@ fun OpportunitiesScreen(
                             tween(200),
                             label = "fBg"
                         )
+                        val filterTag = filter.lowercase().replace(" ", "_")
                         Surface(
                             modifier = Modifier
                                 .saasPressScale(chipInteraction)
                                 .minimumInteractiveComponentSize()
                                 .clip(RoundedCornerShape(999.dp))
+                                .semantics { this.selected = selected }
                                 .clickable(
                                     interactionSource = chipInteraction,
-                                    indication = null
-                                ) { activeFilter = filter },
+                                    indication = null,
+                                    role = Role.Tab,
+                                    onClickLabel = "Filter by $filter"
+                                ) { activeFilter = filter }
+                                .testTag("opp_filter_$filterTag"),
                             shape = RoundedCornerShape(999.dp),
                             color = chipBg,
                             border = BorderStroke(
@@ -200,7 +211,9 @@ private fun OpportunityCard(
             }
             IconButton(
                 onClick = onToggleBookmark,
-                modifier = Modifier.minimumInteractiveComponentSize()
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .testTag("opp_bookmark_${item.id}")
             ) {
                 AnimatedContent(
                     targetState = item.bookmarked,
@@ -236,5 +249,13 @@ private fun OpportunityCard(
             style = MaterialTheme.typography.labelLarge,
             color = OsEmerald
         )
+        if (item.actionHint.isNotBlank()) {
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = item.actionHint,
+                style = MaterialTheme.typography.bodySmall,
+                color = OsTextSecondary
+            )
+        }
     }
 }

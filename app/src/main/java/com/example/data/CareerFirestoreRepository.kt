@@ -161,12 +161,12 @@ class CareerFirestoreRepository(
 
             val alreadyCheckedToday = current?.lastCheckInDate == todayIso
             val nextStreakCount = when {
-                alreadyCheckedToday -> (current?.streakCount ?: 1).coerceAtLeast(1)
-                current?.lastCheckInDate == yesterdayIso -> ((current?.streakCount ?: 0) + 1).coerceAtMost(10000)
+                alreadyCheckedToday -> current.streakCount.coerceAtLeast(1)
+                current?.lastCheckInDate == yesterdayIso -> (current.streakCount + 1).coerceAtMost(10000)
                 else -> 1
             }
             val nextTotalCheckIns = if (alreadyCheckedToday) {
-                (current?.totalCheckIns ?: 1).coerceAtLeast(1)
+                current.totalCheckIns.coerceAtLeast(1)
             } else {
                 ((current?.totalCheckIns ?: 0) + 1).coerceAtMost(10000)
             }

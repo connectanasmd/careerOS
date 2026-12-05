@@ -26,3 +26,12 @@ val OsSilver = Color(0xFFF8FAFC)            // High-impact pure white CTA/highli
 val OsTextPrimary = Color(0xFFFFFFFF)       // Crisp Pure White
 val OsTextSecondary = Color(0xFFE0D7D1)     // High-Legibility Warm Silver
 val OsTextMuted = Color(0xFFA89F99)         // Crisp Muted Stone-Grey
+
+// VeloCareer Wordmark White-to-Orange Gradient & Luminous Glow Tokens
+val BrandGlowWhite = Color(0xFFFFFFFF)
+val BrandGlowCream = Color(0xFFFFF4E6)
+val BrandGlowPeach = Color(0xFFFED7AA)
+val BrandGlowOrange = Color(0xFFFF7A1A)
+val BrandGlowDeepOrange = Color(0xFFFF4D00)
+val BrandAmbientBloom = Color(0xD9FF6D1A)
+val BrandInnerBloom = Color(0xAAFFE4CC)

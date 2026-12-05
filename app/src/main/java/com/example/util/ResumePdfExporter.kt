@@ -41,11 +41,21 @@ object ResumePdfExporter {
         }
     }
 
+    internal fun buildOutputFileName(fullName: String): String {
+        val safeName = fullName
+            .ifBlank { "VeloCareer_Student" }
+            .replace(Regex("[^A-Za-z0-9_\\-]"), "_")
+            .take(40)
+            .ifBlank { "VeloCareer_Student" }
+        return "${safeName}_Resume.pdf"
+    }
+
     fun generatePdfFile(context: Context, state: CareerState): File {
         val document = PdfDocument()
-        val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
-        var page = document.startPage(pageInfo)
-        var canvas = page.canvas
+        try {
+            val pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 1).create()
+            var page = document.startPage(pageInfo)
+            var canvas = page.canvas
 
         val headerBgPaint = Paint().apply { color = Color.rgb(18, 13, 10) }
         val accentPaint = Paint().apply { color = Color.rgb(248, 95, 27); strokeWidth = 2.5f }
@@ -197,18 +207,16 @@ object ResumePdfExporter {
         y += 2f
         drawWrappedLines("GitHub: ${identity.gitHubBio}", bodyPaint)
 
-        document.finishPage(page)
+            document.finishPage(page)
 
-        val outDir = File(context.cacheDir, "resumes").apply { mkdirs() }
-        val safeName = identity.fullName
-            .ifBlank { "VeloCareer_Student" }
-            .replace(Regex("[^A-Za-z0-9_\\-]"), "_")
-            .take(40)
-        val outFile = File(outDir, "${safeName}_Resume.pdf")
-        FileOutputStream(outFile).use { stream ->
-            document.writeTo(stream)
+            val outDir = File(context.cacheDir, "resumes").apply { mkdirs() }
+            val outFile = File(outDir, buildOutputFileName(identity.fullName))
+            FileOutputStream(outFile).use { stream ->
+                document.writeTo(stream)
+            }
+            return outFile
+        } finally {
+            document.close()
         }
-        document.close()
-        return outFile
     }
 }

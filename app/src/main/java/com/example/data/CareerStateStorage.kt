@@ -6,7 +6,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -42,7 +44,9 @@ class CareerStateStorage(private val context: Context) {
         return try {
             val prefs = context.careerOsDataStore.data.first()
             val raw = prefs[stateKey] ?: return null
-            CareerStateJson.fromJson(raw)
+            withContext(Dispatchers.Default) {
+                CareerStateJson.fromJson(raw)
+            }
         } catch (_: Exception) {
             null
         }
@@ -50,7 +54,9 @@ class CareerStateStorage(private val context: Context) {
 
     suspend fun saveState(state: CareerState) {
         try {
-            val json = CareerStateJson.toJson(state)
+            val json = withContext(Dispatchers.Default) {
+                CareerStateJson.toJson(state)
+            }
             context.careerOsDataStore.edit { prefs ->
                 prefs[stateKey] = json
             }
@@ -85,6 +91,14 @@ class CareerStateStorage(private val context: Context) {
             }
         } catch (_: Exception) {
             // Non-fatal persistence error
+        }
+    }
+
+    suspend fun clearAll() {
+        try {
+            context.careerOsDataStore.edit { it.clear() }
+        } catch (_: Exception) {
+            // Ignore clear error
         }
     }
 }

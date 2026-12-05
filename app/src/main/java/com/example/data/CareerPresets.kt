@@ -3,6 +3,7 @@ package com.example.data
 object CareerPresets {
 
     val discoverStarterPrompts = listOf(
+        "Just finished Class 10, enjoy math & sci-fi robotics, confused about MPC vs CS streams",
         "2nd year CSE in Hyderabad, I like Python and cricket stats, hate CSS",
         "3rd year ECE in Pune, love embedded C++, sensors & autonomous drones",
         "1st year B.Tech in Bengaluru, enjoy clean UI design, Figma & AI products",
@@ -12,11 +13,11 @@ object CareerPresets {
     fun freshStudentState(): CareerState = CareerState(
         personaMode = PersonaMode.FRESH,
         studentName = "Student Explorer",
-        collegeContext = "Undergraduate • Exploring Career Paths",
+        collegeContext = "Class 10 – College • Exploring Career Paths",
         rawInterestsInput = "",
         targetRole = "Undecided",
         roleTagline = "Run Discover AI to synthesize your custom VeloCareer blueprint",
-        claritySummary = "Tell VeloCareer your college year, favorite subjects, and what you dislike. Gemini will generate your custom Target Role, 4-step Roadmap, micro-skills, portfolio projects, hackathons, and matching internships in one click.",
+        claritySummary = "Tell VeloCareer your class or college year, favorite subjects, and what you dislike. Gemini will generate your custom Target Role or Stream, 4-step Roadmap, micro-skills, portfolio projects, hackathons, and matching internships in one tap.",
         roadmap = listOf(
             RoadmapNode(
                 id = "fresh_step_1",
@@ -108,10 +109,10 @@ object CareerPresets {
         internships = emptyList(),
         identity = ProfessionalIdentity(
             fullName = "Student Explorer",
-            collegeLine = "Undergraduate • VeloCareer Onboarding",
-            linkedInHeadline = "Undergraduate Explorer | Building Proof-of-Work via VeloCareer",
-            gitHubBio = "College builder exploring software, data, and real-world engineering projects.",
-            summary = "Motivated undergraduate transitioning from exploration to focused engineering execution. Complete skills in Learn or ship projects in Build to auto-populate verified achievements here.",
+            collegeLine = "Student Builder • VeloCareer Onboarding",
+            linkedInHeadline = "Student Explorer | Mapping Streams & Proof-of-Work via VeloCareer",
+            gitHubBio = "Student builder exploring streams, software, data, and real-world projects.",
+            summary = "Motivated student transitioning from career exploration to focused execution. Complete skills in Learn or ship projects in Build to auto-populate verified achievements here.",
             resumeSkills = emptyList(),
             resumeBullets = emptyList()
         ),

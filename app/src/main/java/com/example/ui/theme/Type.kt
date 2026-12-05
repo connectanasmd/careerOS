@@ -8,6 +8,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.R
 
+val MuseoModernoFamily = FontFamily(
+    Font(R.font.museomoderno, FontWeight.SemiBold),
+    Font(R.font.museomoderno, FontWeight.Bold),
+    Font(R.font.museomoderno, FontWeight.ExtraBold)
+)
+
 val SpaceGroteskFamily = FontFamily(
     Font(R.font.space_grotesk, FontWeight.Normal),
     Font(R.font.space_grotesk, FontWeight.Medium),

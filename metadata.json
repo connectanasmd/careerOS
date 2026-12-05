@@ -1,6 +1,6 @@
 {
   "name": "VeloCareer",
-  "description": "VeloCareer: An AI-Powered Career Operating System guiding college students from career confusion to clarity.",
+  "description": "VeloCareer: An AI-Powered Career Operating System guiding students from Class 10 stream selection through college internships.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
